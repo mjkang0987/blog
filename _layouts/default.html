@@ -34,7 +34,7 @@
   <header class="site-header">
     <div class="wrap site-header__inner">
       <a class="site-brand" href="{{ '/' | relative_url }}">
-        <img class="site-brand__logo" src="{{ '/assets/logo.svg' | relative_url }}" alt="{{ site.title }}" width="683" height="98">
+        <img class="site-brand__logo" src="{{ '/assets/logo.svg' | relative_url }}" alt="{{ site.title }}" width="2051" height="349">
       </a>
 
       {%- if site.active_lang == 'ja' -%}{%- assign t_search_ph = '記事を検索' -%}{%- assign t_search_lbl = '検索' -%}{%- assign t_search_none = '該当する記事がありません' -%}{%- assign t_search_recent = '最近の検索' -%}{%- assign t_search_clear = 'クリア' -%}{%- assign t_search_close = '閉じる' -%}
@@ -72,7 +72,7 @@
 
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
-      <img class="site-footer__logo" src="{{ '/assets/logo.svg' | relative_url }}" alt="{{ site.title }}" width="688" height="98">
+      <img class="site-footer__logo" src="{{ '/assets/logo.svg' | relative_url }}" alt="{{ site.title }}" width="2051" height="349">
       <p class="site-footer__desc">{{ site.description }}</p>
       <p class="site-footer__contact"><a class="site-footer__email" href="mailto:pikaworks.help@gmail.com">pikaworks.help@gmail.com</a></p>
       {%- if site.active_lang == 'ja' -%}{%- assign nav_about = '概要' -%}{%- elsif site.active_lang == 'en-US' -%}{%- assign nav_about = 'About' -%}{%- else -%}{%- assign nav_about = '소개' -%}{%- endif %}
