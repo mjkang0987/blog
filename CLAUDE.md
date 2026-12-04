@@ -25,4 +25,4 @@ python3 scripts/humanize_ko.py --check _posts/<파일>.md
 ```
 
 - 표 행이 길어 `humanize_ko.py`에서 '120자 장문' 경고가 날 수 있으나 비차단이며 허용된다(표는 산문 문장이 아님).
-- OG 이미지는 `scripts/og_image.py --title "…" --out assets/og/<slug>-<lang>.png --category <카테고리> --theme dark` 로 생성한다.
+- OG 이미지는 `scripts/og_image.py --title "…" --out assets/og/<slug>-<lang>.png --category <카테고리> --theme cream` 로 생성한다.

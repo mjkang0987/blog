@@ -1,206 +1,125 @@
 #!/usr/bin/env python3
-"""
-OG 이미지(1200x630) 생성기 — pikaworks blog
-브랜드 컬러 타이틀 카드 자동 생성. 한/영/일 모두 Noto Sans CJK로 렌더링.
-
-사용:
-  python3 scripts/og_image.py --title "글 제목" --out assets/og/slug-ko.png [--category 경제] [--theme dark|yellow]
+"""PIKAWORKS Blog OG cards — 1200×630, cream/charcoal/gold.
+Legacy --theme dark/yellow aliases retain compatibility with the publishing
+pipeline and produce the new cream branding. Use --theme charcoal for dark.
 """
 import argparse
-import re
+import json
 import os
+from pathlib import Path
+import re
+import subprocess
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 1200, 630
-MARGIN = 90
-
-# 테마 팔레트
-THEMES = {
-    # 블랙 톤 그라디언트 + 브랜드 보라 포인트
-    "dark": {
-        "bg": (28, 28, 30), "grad": (62, 62, 70),
-        "bar": (101, 38, 217), "chip_bg": (101, 38, 217), "chip_fg": (255, 255, 255),
-        "title": (255, 255, 255), "site": (185, 183, 200), "dot": (101, 38, 217),
-        "bolt": (255, 214, 10),
-    },
-    # 피카츄 옐로우 ⚡
-    "yellow": {
-        "bg": (255, 228, 84), "grad": (255, 198, 0),
-        "bar": (28, 28, 30), "chip_bg": (28, 28, 30), "chip_fg": (255, 214, 10),
-        "title": (24, 24, 26), "site": (90, 78, 20), "dot": (28, 28, 30),
-        "bolt": (28, 28, 30),
-    },
-}
-
-EMOJI_RE = re.compile(
-    "[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF"
-    "\U00002190-\U000021FF\U00002B00-\U00002BFF\U0000FE00-\U0000FE0F\U00002B50]",
-    flags=re.UNICODE,
-)
-
-FONT_BOLD = [
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-]
-
-
+ROOT = Path(__file__).resolve().parents[1]
+W, H, MARGIN = 1200, 630, 80
+CREAM = {"background": "#FFF9ED", "text": "#38352F", "muted": "#766B5C", "line": "#E8DCC9",
+         "accent": "#E6A748", "chip": "#F2B94F", "chip_text": "#38352F"}
+CHARCOAL = {"background": "#38352F", "text": "#FFF9ED", "muted": "#D9CDBB", "line": "#665A45",
+            "accent": "#F2B94F", "chip": "#F2B94F", "chip_text": "#38352F"}
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0000FE00-\U0000FE0F]")
 def clean(s):
-    s = EMOJI_RE.sub("", s)
-    s = re.sub(r"\s{2,}", " ", s)
-    return s.strip(" -–—·")
-
-
-def _char_units(ch):
-    """표시 폭 단위: 한/중/일 등 전각 글자=1.0, 그 외(영문·숫자·공백)=0.5."""
-    o = ord(ch)
-    if (0x1100 <= o <= 0x11FF or 0x2E80 <= o <= 0x9FFF or 0xAC00 <= o <= 0xD7A3
-            or 0x3040 <= o <= 0x30FF or 0xFF00 <= o <= 0xFFEF):
-        return 1.0
-    return 0.5
-
-
-def shorten(s, max_units):
-    """제목이 max_units(표시 폭)보다 길면 앞에서부터 잘라 '…'를 붙인다.
-    가능하면 단어 경계(공백)에서 끊어 어중간한 절단을 피한다."""
-    if max_units <= 0:
-        return s
-    total = 0.0
-    for i, ch in enumerate(s):
-        total += _char_units(ch)
-        if total > max_units:
-            cut = s[:i].rstrip()
-            sp = cut.rfind(" ")
-            if sp > len(cut) * 0.6:          # 공백이 뒤쪽(끝 40% 이내)에 있으면 거기서 끊기
-                cut = cut[:sp]
-            return cut.rstrip(" -–—·,") + "…"
-    return s
-
-
-def load_font(size):
-    for p in FONT_BOLD:
-        try:
-            return ImageFont.truetype(p, size)
-        except Exception:
-            continue
-    return ImageFont.load_default()
-
-
-def diagonal_bg(w, h, c1, c2, scale=12):
-    sw, sh = max(2, w // scale), max(2, h // scale)
-    mask = Image.new("L", (sw, sh))
-    px = mask.load()
-    for y in range(sh):
-        for x in range(sw):
-            px[x, y] = int(255 * ((x / (sw - 1) + y / (sh - 1)) / 2))
-    mask = mask.resize((w, h), Image.BILINEAR)
-    base = Image.new("RGB", (w, h), c1)
-    base.paste(Image.new("RGB", (w, h), c2), (0, 0), mask)
-    return base
-
-
-def wrap(draw, text, font, max_w):
-    lines, cur = [], ""
-    for ch in text:
-        if draw.textlength(cur + ch, font=font) <= max_w or not cur:
-            cur += ch
-        else:
-            lines.append(cur)
-            cur = ch
-    if cur:
-        lines.append(cur)
+    return re.sub(r"\s+", " ", EMOJI.sub("", str(s))).strip(" -–—·")
+def font(size, lang="ko", bold=True):
+    nk = 1 if lang=="ko" else 0
+    paths = [
+      (f"/usr/share/fonts/opentype/noto/NotoSansCJK-{'Bold' if bold else 'Regular'}.ttc",nk),
+      ("/System/Library/Fonts/Hiragino Sans GB.ttc",1 if bold else 0) if lang=="ja" else ("/System/Library/Fonts/AppleSDGothicNeo.ttc",6 if bold else 0),
+      ("/Library/Fonts/Arial Unicode.ttf",0)]
+    for path,index in paths:
+        try: return ImageFont.truetype(path,size,index=index)
+        except OSError: pass
+    raise RuntimeError("A suitable CJK font is required; install Noto Sans CJK.")
+def width(d, s, f): return d.textlength(s,font=f)
+def wrap(d, s, f, max_w):
+    lines=[]; cur=""
+    # word-aware for English, character wrapping for CJK.
+    tokens=re.findall(r"[A-Za-z0-9]+(?:[.'’%-][A-Za-z0-9]+)*|[ ]|[^A-Za-z0-9 ]",s)
+    for token in tokens:
+        if cur and width(d,cur+token,f)>max_w:
+            lines.append(cur.rstrip());cur=token.lstrip()
+        else: cur+=token
+    if cur.strip(): lines.append(cur.rstrip())
     return lines
-
-
-def draw_bolt(d, ox, oy, sc, color):
-    """64-단위 좌표의 번개(+양옆 지지직 스파크)를 (ox,oy) 기준 sc 배율로 그림."""
-    pts = [(37, 7), (17, 35), (29, 35), (26, 57), (48, 28), (35, 28), (40, 7)]
-    d.polygon([(ox + px * sc, oy + py * sc) for px, py in pts], fill=color)
-    sw = max(2, int(round(2.6 * sc)))
-    for seg in [[(12, 20), (16, 24), (13, 25), (17, 30)],
-                [(56, 34), (52, 39), (55, 40), (51, 45)]]:
-        d.line([(ox + px * sc, oy + py * sc) for px, py in seg],
-               fill=color, width=sw, joint="curve")
-
-
+def ellipsis(d,s,f,max_w):
+    while s and width(d,s+"…",f)>max_w:s=s[:-1]
+    return s.rstrip(" -–—·,")+"…"
+def render(title,out,category="",site="blog.pikaworks.kr",theme="cream",logo="",logo_h=45,
+           max_chars=42,max_lines=3,lang=None,date="",summary=""):
+    out=Path(out); lang=lang or ("ja" if out.stem.endswith("-ja") else "en" if out.stem.endswith("-en") else "ko")
+    c=CHARCOAL if theme=="charcoal" else CREAM
+    img=Image.new("RGB",(W,H),c["background"]); d=ImageDraw.Draw(img)
+    d.rectangle((0,0,W,9),fill=c["accent"])
+    logo_path=Path(logo) if logo else ROOT/"assets"/("logo-og-white.png" if theme=="charcoal" else "logo.png")
+    mark=Image.open(logo_path).convert("RGBA")
+    mark.thumbnail((310,logo_h),Image.Resampling.LANCZOS)
+    img.paste(mark,(MARGIN,62),mark)
+    date=date or (out.name[:10] if re.match(r"\d{4}-\d{2}-\d{2}",out.name) else "")
+    label="BLOG"+("  /  "+date.replace("-",".") if date else "")
+    d.text((W-MARGIN,83),label,font=font(23,lang),fill=c["muted"],anchor="rt")
+    d.line((MARGIN,138,W-MARGIN,138),fill=c["line"],width=2)
+    y=170
+    if category:
+        cat=clean(category); cf=font(25,lang); cw=min(W-2*MARGIN,int(width(d,cat,cf))+48)
+        d.rounded_rectangle((MARGIN,y,MARGIN+cw,y+45),radius=22,fill=c["chip"])
+        d.text((MARGIN+cw/2,y+22),cat,font=cf,fill=c["chip_text"],anchor="mm")
+        y+=77
+    title=clean(title)
+    if not title:raise ValueError(f"Empty title: {out}")
+    if max_chars>0:
+        n=0; cut=len(title)
+        for i,ch in enumerate(title):
+            n+=1 if ord(ch)>0x2E80 else .5
+            if n>max_chars:cut=i;break
+        if cut<len(title):
+            title=title[:cut].rstrip(" -–—·,")+"…"
+    max_lines=max(1,min(3,max_lines)); max_w=W-MARGIN*2
+    for size in range(66,35,-2):
+        tf=font(size,lang); lines=wrap(d,title,tf,max_w); lh=round(size*1.23)
+        if len(lines)<=max_lines and y+len(lines)*lh<=500:break
+    if len(lines)>max_lines:
+        lines=lines[:max_lines]; lines[-1]=ellipsis(d,lines[-1],tf,max_w)
+    for line in lines:
+        d.text((MARGIN,y),line,font=tf,fill=c["text"],anchor="lt"); y+=lh
+    if summary and y+36<505:
+        sf=font(26,lang,False); ss=clean(summary)
+        if width(d,ss,sf)>max_w:ss=ellipsis(d,ss,sf,max_w)
+        d.text((MARGIN,y+8),ss,font=sf,fill=c["muted"])
+    d.line((MARGIN,518,W-MARGIN,518),fill=c["line"],width=2)
+    d.text((MARGIN,552),site,font=font(26,lang,False),fill=c["muted"],anchor="lt")
+    for x,col in [(1060,"#F2B94F"),(1083,c["accent"]),(1106,c["line"])]:
+        d.ellipse((x,549,x+14,563),fill=col)
+    out.parent.mkdir(parents=True,exist_ok=True);img.save(out,"PNG",optimize=True)
+def all_posts():
+    # Jekyll already depends on Ruby; parse the actual YAML frontmatter without new packages.
+    ruby='''require "yaml"; require "date"; require "json"
+puts JSON.generate(Dir["_posts/*.md"].map{|p| y=YAML.safe_load(File.read(p).split(/^---\\s*$/)[1], [Date,Time], [], true); [p,y["title"],y["image"],y["categories"],y["lang"]]})'''
+    # Use a positional-compatible safe_load for macOS Psych and modern keyword API below.
+    try: data=json.loads(subprocess.check_output(["ruby","-e",ruby],cwd=ROOT,text=True,stderr=subprocess.DEVNULL))
+    except subprocess.CalledProcessError:
+        ruby=ruby.replace("[Date,Time], [], true","permitted_classes: [Date,Time], aliases: true")
+        data=json.loads(subprocess.check_output(["ruby","-e",ruby],cwd=ROOT,text=True))
+    seen=set()
+    for post,title,image,cats,lang in data:
+        if not image or not image.startswith("/assets/og/"):raise ValueError(f"Unexpected OG path: {post}: {image}")
+        out=ROOT/image.lstrip("/")
+        if out in seen:raise ValueError(f"Duplicate image path: {image}")
+        seen.add(out)
+        cat=cats[0] if isinstance(cats,list) and cats else (cats or "")
+        render(title,out,cat,lang="en" if lang=="en-US" else lang)
+    print(f"Regenerated {len(seen)} post images.")
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--title", required=True)
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--category", default="")
-    ap.add_argument("--site", default="blog.pikaworks.kr")
-    ap.add_argument("--theme", default="dark", choices=list(THEMES.keys()))
-    ap.add_argument("--chip-bolt", action="store_true",
-                    help="칩(chip) 안 텍스트 앞에 브랜드 번개 마크를 그린다")
-    ap.add_argument("--logo", default="",
-                    help="상단에 칩 대신 넣을 로고 이미지(PNG) 경로")
-    ap.add_argument("--logo-h", type=int, default=78,
-                    help="로고 높이(px)")
-    ap.add_argument("--max-chars", type=float, default=30,
-                    help="카드 제목 최대 표시 폭(전각 글자=1, 영문=0.5). 초과분은 …로 축약")
-    ap.add_argument("--max-lines", type=int, default=2,
-                    help="카드 제목 최대 줄 수(이 줄 수를 넘지 않게 잘라 …로 마무리)")
-    args = ap.parse_args()
-    c = THEMES[args.theme]
-
-    img = diagonal_bg(W, H, c["bg"], c["grad"])
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, W, 12], fill=c["bar"])
-
-    y = MARGIN
-    if args.logo and os.path.exists(args.logo):
-        logo = Image.open(args.logo).convert("RGBA")
-        lh = args.logo_h
-        lw = max(1, int(logo.width * lh / logo.height))
-        logo = logo.resize((lw, lh), Image.LANCZOS)
-        img.paste(logo, (MARGIN, y), logo)
-        y += lh + 40
-    elif args.category:
-        cfont = load_font(30)
-        tw = d.textlength(args.category, font=cfont)
-        pad = 22
-        bsc = 0.62 if args.chip_bolt else 0          # 칩 안 번개 마크 배율
-        bolt_w = int(48 * bsc)                        # 번개가 차지하는 가로폭(약 30px)
-        gap = 16 if args.chip_bolt else 0             # 번개와 텍스트 사이 간격
-        chip_w = pad + bolt_w + gap + tw + pad
-        d.rounded_rectangle([MARGIN, y, MARGIN + chip_w, y + 54], radius=27, fill=c["chip_bg"])
-        if args.chip_bolt:
-            # 번개 64-그리드 기준 x≈8~56, y≈7~57 → 칩 높이 54 중앙에 배치
-            draw_bolt(d, MARGIN + pad - 8 * bsc, y + 8, bsc, c["bolt"])
-        d.text((MARGIN + pad + bolt_w + gap, y + 8), args.category, font=cfont, fill=c["chip_fg"])
-        y += 92
-
-    title = shorten(clean(args.title), args.max_chars)
-    max_w = W - MARGIN * 2
-    max_lines = max(1, args.max_lines)
-    size = 70
-    while size >= 44:
-        tfont = load_font(size)
-        lines = wrap(d, title, tfont, max_w)
-        line_h = int(size * 1.32)
-        if len(lines) <= max_lines and len(lines) * line_h <= (H - y - 130):
-            break
-        size -= 6
-    # 최소 폰트에서도 줄 수가 넘치면 마지막 허용 줄을 잘라 …로 마무리
-    if len(lines) > max_lines:
-        lines = lines[:max_lines]
-        last = lines[-1].rstrip()
-        while last and d.textlength(last + "…", font=tfont) > max_w:
-            last = last[:-1].rstrip()
-        lines[-1] = last.rstrip(" -–—·,") + "…"
-    for ln in lines[:max_lines]:
-        d.text((MARGIN, y), ln, font=tfont, fill=c["title"])
-        y += line_h
-
-    sfont = load_font(34)
-    by = H - MARGIN + 6
-    sc = 0.96  # 번개 마크 배율(높이 약 48px)
-    draw_bolt(d, MARGIN - 12 * sc, by + 11 - 32 * sc, sc, c["bolt"])
-    d.text((MARGIN + int(44 * sc) + 18, by - 8), args.site, font=sfont, fill=c["site"])
-
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    img.save(args.out, "PNG")
-    print("saved:", args.out)
-
-
-if __name__ == "__main__":
-    main()
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--title");ap.add_argument("--out");ap.add_argument("--all",action="store_true")
+    ap.add_argument("--category",default="");ap.add_argument("--site",default="blog.pikaworks.kr")
+    ap.add_argument("--theme",default="cream",choices=["cream","charcoal","dark","yellow"])
+    ap.add_argument("--chip-bolt",action="store_true",help="Legacy compatibility; new cards use wordmark.")
+    ap.add_argument("--logo",default="");ap.add_argument("--logo-h",type=int,default=45)
+    ap.add_argument("--max-chars",type=float,default=42);ap.add_argument("--max-lines",type=int,default=3)
+    ap.add_argument("--lang",choices=["ko","en","ja"]);ap.add_argument("--date",default="");ap.add_argument("--summary",default="")
+    a=ap.parse_args()
+    if a.all:all_posts();return
+    if not a.title or not a.out:ap.error("--title and --out, or --all, are required")
+    render(a.title,a.out,a.category,a.site,a.theme,a.logo,a.logo_h,a.max_chars,a.max_lines,a.lang,a.date,a.summary)
+    print("saved:",a.out)
+if __name__=="__main__":main()
