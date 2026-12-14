@@ -165,6 +165,13 @@ tags: [부동산 거래신고, 실거래가 신고, 부동산 거래신고 기�
     function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
     function man(v) { return Math.round(v).toLocaleString('ko-KR') + '만 원'; }
     function set(id, t) { document.getElementById(id).textContent = t; }
+    function clearResult(message) {
+      set('rtp-rule', '-');
+      set('rtp-range', '-');
+      set('rtp-cap', '-');
+      set('rtp-base', '-');
+      set('rtp-msg', message);
+    }
     function lateBase(p, over) {
       if (p < 10000) { return over ? 50 : 10; }
       if (p < 50000) { return over ? 200 : 25; }
@@ -182,7 +189,8 @@ tags: [부동산 거래신고, 실거래가 신고, 부동산 거래신고 기�
       var p = num('rtp-price'), type = document.getElementById('rtp-type').value;
       var rep = document.getElementById('rtp-reported');
       rep.disabled = type !== 'price';
-      var base, cap, f, rule, msg = '';
+      if (p <= 0) { clearResult('실제 거래가격을 입력하세요.'); return; }
+      var base, cap, f, rule;
       if (type === 'late' || type === 'late3') {
         base = lateBase(p, type === 'late3');
         cap = 500; f = 0.5;
@@ -191,10 +199,11 @@ tags: [부동산 거래신고, 실거래가 신고, 부동산 거래신고 기�
         var rate = 2;
         if (type === 'price') {
           var r = num('rtp-reported');
-          var ratio = p > 0 ? Math.abs(p - r) / p : 0;
+          if (r <= 0) { clearResult('신고한 가격을 입력하세요.'); return; }
+          if (r === p) { clearResult('거래가격 차액이 없어 가격 거짓 신고 과태료는 계산하지 않아요.'); return; }
+          var ratio = Math.abs(p - r) / p;
           rate = priceRate(ratio);
           rule = '차액 비율 ' + (Math.round(ratio * 1000) / 10) + '% → 취득가액의 ' + rate + '%';
-          if (p > 0 && r === p) { msg = '신고가격이 실제 거래가격과 같습니다. 가격 거짓 신고에 해당하지 않을 수 있습니다.'; }
         } else {
           rule = '가격 외 항목 거짓 신고 → 취득가액의 2%';
         }
@@ -204,9 +213,8 @@ tags: [부동산 거래신고, 실거래가 신고, 부동산 거래신고 기�
       set('rtp-rule', rule);
       set('rtp-range', man(base * (1 - f)) + ' ~ ' + man(Math.min(base * (1 + f), cap)));
       set('rtp-cap', man(cap));
-      set('rtp-base', p > 0 ? man(base) : '-');
-      if (p <= 0) { msg = '실제 거래가격을 입력하세요.'; }
-      set('rtp-msg', msg);
+      set('rtp-base', man(base));
+      set('rtp-msg', '');
     }
     for (var i = 0; i < ids.length; i++) {
       document.getElementById(ids[i]).addEventListener('input', calc);
