@@ -51,7 +51,7 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
 
 ## 🧾 세금 혜택 두 가지
 
-**월세 세액공제**는 낸 월세의 일정 비율을 세금에서 바로 빼 줍니다. 받으려면 무주택 세대주여야 하고, 국민주택규모(전용 85㎡) 이하이거나 기준시가 4억 원 이하인 주택에 전입신고를 해야 합니다.
+**월세 세액공제**는 낸 월세의 일정 비율을 세금에서 바로 빼 줍니다. 무주택 세대의 세대주뿐 아니라, 세대주가 주택 관련 공제를 받지 않는 경우 요건을 갖춘 세대원도 받을 수 있습니다. 주택 규모 또는 기준시가 요건과 전입신고 요건을 확인하세요.
 
 | 총급여 | 공제율 | 공제 대상 월세 한도 | 최대 공제액 |
 |---|---|---|---|
@@ -59,13 +59,13 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
 | 5,500만 원 초과~8,000만 원 이하 | 15% | 연 1,000만 원 | 150만 원 |
 | 8,000만 원 초과 | 대상 아님 | - | - |
 
-**전세대출 소득공제**(주택임차차입금 원리금 상환액 공제)는 무주택 세대주가 국민주택규모 이하 주택을 빌리려고 받은 대출의 원리금 상환액 40%를 소득에서 빼 줍니다. 한도는 주택청약종합저축 소득공제와 합쳐 연 400만 원입니다. 소득공제이므로 실제로 줄어드는 세금은 공제액에 본인의 한계세율을 곱한 만큼입니다. 과세표준이 15% 구간이면 지방소득세를 합쳐 공제액의 16.5%가 절세액이 됩니다.
+**전세대출 소득공제**(주택임차차입금 원리금 상환액 공제)는 요건을 갖춘 무주택 세대주 또는 세대원이 국민주택규모 이하 주택을 빌리려고 받은 대출의 원리금 상환액 중 40%를 소득에서 공제하는 제도입니다. 주택청약종합저축 소득공제와 합쳐 연 400만 원이 한도입니다. 이미 청약으로 120만 원을 공제받는다면 전세대출에 남는 공제 한도는 280만 원입니다. 소득공제이므로 실제로 줄어드는 세금은 공제액에 본인의 한계세율을 곱한 만큼입니다. 과세표준이 15% 구간이면 지방소득세를 합쳐 공제액의 16.5%가 절세액이 됩니다.
 
 세액공제는 세금을 직접 깎지만 소득공제는 세율을 곱한 만큼만 깎습니다. 같은 금액이라면 월세 세액공제의 효과가 큰 편이어서 비교 결과가 꽤 달라집니다. 다만 두 혜택 모두 그해 낼 세금이 있어야 돌려받습니다. 결정세액이 공제액보다 적으면 그만큼만 줄어듭니다.
 
 ## 🧮 사례로 계산하기
 
-연봉(총급여) 5,000만 원인 무주택 세대주가 같은 동네 전용 59㎡ 아파트를 두고 고민하는 경우를 예로 들어 보겠습니다. 예금금리는 연 3.5%, 과세표준은 15% 구간으로 가정합니다.
+연봉(총급여) 5,000만 원인 무주택 세대주가 같은 동네 전용 59㎡ 아파트를 두고 고민하는 경우를 예로 들어 보겠습니다. 예금금리는 연 3.5%, 과세표준은 15% 구간이며, 청약 소득공제는 받지 않는다고 가정합니다.
 
 - 전세: 보증금 3억 원 = 자기자금 1억 원 + 전세대출 2억 원(연 4.5%, 이자만 상환)
 - 월세: 보증금 5,000만 원(자기자금) + 월세 100만 원
@@ -86,7 +86,7 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
 | 연 4.5% | 약 1,136.7만 원 | 약 1,178.05만 원 | 약 1,348.05만 원 |
 | 연 5.5% | 약 1,330.1만 원 | 약 1,178.05만 원 | 약 1,348.05만 원 |
 
-대출금리가 5.5%면 이자의 40%가 440만 원이어서 소득공제 한도 400만 원에 걸립니다. 이 경우엔 세액공제를 받는 월세가 더 쌉니다. 반대로 총급여가 8,000만 원을 넘어 월세 세액공제를 못 받는다면 금리 5.5%에서도 전세가 조금 쌉니다.
+대출금리가 5.5%면 이자의 40%가 440만 원이어서 소득공제 한도 400만 원에 걸립니다. 이 경우엔 세액공제를 받는 월세가 더 쌉니다. 이 예시처럼 청약 소득공제를 받지 않는다면, 월세 세액공제가 없을 때는 금리 5.5%에서도 전세가 조금 쌉니다. 다만 청약으로 이미 공제받는 금액이 있으면 전세대출의 공제 한도가 줄어 결과가 달라질 수 있습니다.
 
 ### 손익분기 월세 구하기
 
@@ -118,6 +118,7 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
         <div class="jwc__item"><label class="jwc__label" for="jwc-lrate">전세대출 금리(연 %)</label><input class="jwc__field" id="jwc-lrate" type="number" min="0" step="0.01" value="4.5" inputmode="decimal"></div>
         <div class="jwc__item"><label class="jwc__label" for="jwc-grate">반환보증 보증료율(연 %)</label><input class="jwc__field" id="jwc-grate" type="number" min="0" step="0.001" value="0" inputmode="decimal"></div>
         <div class="jwc__item"><label class="jwc__label" for="jwc-ded">전세대출 소득공제 절세 세율</label><select class="jwc__field" id="jwc-ded"><option value="0">미적용</option><option value="6.6">6.6%(과표 1,400만 원 이하)</option><option value="16.5" selected>16.5%(과표 5,000만 원 이하)</option><option value="26.4">26.4%(과표 8,800만 원 이하)</option><option value="38.5">38.5%(과표 1.5억 원 이하)</option></select></div>
+        <div class="jwc__item"><label class="jwc__label" for="jwc-cheongyak">청약 소득공제액(만 원)</label><input class="jwc__field" id="jwc-cheongyak" type="number" min="0" step="any" value="0" inputmode="decimal" aria-describedby="jwc-cheongyak-help"><small id="jwc-cheongyak-help">납입액이 아니라 그해 소득에서 공제받는 금액이에요. 받지 않으면 0을 넣으세요.</small></div>
       </div>
     </fieldset>
     <fieldset class="jwc__set">
@@ -154,11 +155,11 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
     <div class="jwc__final-value" id="jwc-result" aria-live="polite">-</div>
   </div>
   <p class="jwc__note" id="jwc-msg" aria-live="polite"></p>
-  <p class="jwc__note">보증금 원금은 돌려받는 돈이라 비용에서 뺍니다. 기회비용은 예금 이자에 이자소득세 15.4%를 뗀 세후 금리로 계산합니다. 전세대출은 이자만 내는 방식으로 가정하고, 소득공제는 상환액의 40%를 연 400만 원 한도로 넣습니다(주택청약 소득공제와 합산 한도). 월세 세액공제는 연 1,000만 원 한도로 계산합니다. 공제 요건(무주택 세대주, 주택 규모 등)을 충족하는지는 따로 확인해야 합니다.</p>
+  <p class="jwc__note">보증금 원금은 돌려받는 돈이라 비용에서 뺍니다. 기회비용은 예금 이자에 이자소득세 15.4%를 뗀 세후 금리로 계산합니다. 전세대출은 이자만 내는 방식으로 가정하고, 전세대출 소득공제는 상환액의 40%와 청약 소득공제액을 뺀 나머지 한도(400만 원 기준) 중 적은 금액으로 계산합니다. 청약 자체의 절세액은 전세와 월세에 공통으로 적용된다고 보고 비용 차이에는 넣지 않습니다. 월세 세액공제는 연 1,000만 원 한도로 계산합니다. 무주택 여부, 세대원 자격, 주택 규모 등 실제 공제 요건은 따로 확인해야 합니다.</p>
 </div>
 <script>
   (function () {
-    var ids = ['jwc-jdep', 'jwc-loan', 'jwc-lrate', 'jwc-grate', 'jwc-ded', 'jwc-wdep', 'jwc-rent', 'jwc-credit', 'jwc-drate'];
+    var ids = ['jwc-jdep', 'jwc-loan', 'jwc-lrate', 'jwc-grate', 'jwc-ded', 'jwc-cheongyak', 'jwc-wdep', 'jwc-rent', 'jwc-credit', 'jwc-drate'];
     var TAX = 0.154;
     function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
     function r1(v) { return Math.round(v * 10) / 10; }
@@ -171,7 +172,8 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
       var jint = loan * num('jwc-lrate') / 100;
       var guar = jdep * num('jwc-grate') / 100;
       var jopp = (jdep - loan) * dr;
-      var jded = Math.min(jint * 0.4, 400) * num('jwc-ded') / 100;
+      var jdedCap = Math.max(0, 400 - num('jwc-cheongyak'));
+      var jded = Math.min(jint * 0.4, jdedCap) * num('jwc-ded') / 100;
       var jtot = jint + guar + jopp - jded;
       var rentY = num('jwc-rent') * 12, c = num('jwc-credit') / 100;
       var wopp = num('jwc-wdep') * dr;
@@ -190,7 +192,7 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
       set('jwc-o-wcred', '−' + man(wcred));
       set('jwc-o-wtot', man(wtot) + ' (월 ' + man(wtot / 12) + ')');
       set('jwc-o-be', be > 0 ? '월 ' + man(be) : '해당 없음');
-      var diff = wtot - jtot;
+      var diff = Number((wtot - jtot).toFixed(8));
       if (Math.abs(diff) < 0.05) { set('jwc-result', '두 조건의 1년 비용이 같습니다'); }
       else if (diff > 0) { set('jwc-result', '전세가 1년에 ' + man(diff) + ' 쌉니다'); }
       else { set('jwc-result', '월세가 1년에 ' + man(-diff) + ' 쌉니다'); }
@@ -212,7 +214,7 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
 
 - **보증금 회수 위험**: 전세는 큰돈을 맡기는 만큼 집주인이 돌려주지 못할 때 피해가 큽니다. 전세보증금 반환보증에 들 수 있는 집인지 먼저 확인하고, 보증료까지 계산기에 넣어 비교해야 정확합니다.
 - **금리 변동**: 변동금리 전세대출은 계약 기간 중 금리가 오르면 전세 비용도 함께 늘어납니다. 반면 월세는 계약 기간 내내 금액이 고정됩니다.
-- **공제 요건**: 월세 세액공제와 전세대출 소득공제 모두 무주택 세대주, 주택 규모, 전입신고 같은 요건이 있습니다. 요건을 못 맞추면 계산기에서 해당 공제를 빼고 다시 비교해야 합니다.
+- **공제 요건**: 월세 세액공제와 전세대출 소득공제는 무주택 여부, 세대주·세대원 자격, 주택 요건 등이 각각 다릅니다. 요건을 못 맞추면 계산기에서 해당 공제를 빼고 다시 비교해야 합니다.
 - **현금 흐름**: 월세는 보증금 부담이 작아 목돈을 다른 곳에 쓸 수 있지만 매달 고정 지출이 커집니다. 이 계산은 기회비용을 예금금리로 잡았으므로 그 목돈을 예금에 넣는다고 가정한 셈입니다.
 
 ## 📝 총평
@@ -229,6 +231,7 @@ tags: [전세 월세 비교, 전세 vs 월세, 전세 월세 계산기, 전세�
 - [파이낸셜뉴스 — 증시 공포에 금리까지 뛰자…두달새 정기예금에 41조 몰렸다](https://www.fnnews.com/news/202611251518210522)
 - [한국경제 — 한국은행 기준금리 연 3.25%로 인상(2026년 11월 26일)](https://www.hankyung.com/article/2026112616136)
 - [KB Think — 전세대출 연말정산, 소득공제 조건·한도·신청방법](https://kbthink.com/year-end-tax/jeonse-interest-deduction.html)
-- [국세청 — 주택자금 공제 안내](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239020)
+- [국세청 — 주택임차차입금 원리금 상환액 소득공제](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239021&mi=40609)
+- [국세청 — 월세액 세액공제](https://in.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&mi=40634)
 - [피카웍스 블로그 — 월세 세액공제 계산법과 조건 총정리](https://blog.pikaworks.kr/2026/10/28/monthly-rent-tax-credit-calculation/)
 - [피카웍스 블로그 — 전월세 전환율 계산법과 법정 상한](https://blog.pikaworks.kr/2026/09/02/jeonse-wolse-conversion-rate-calculation/)
