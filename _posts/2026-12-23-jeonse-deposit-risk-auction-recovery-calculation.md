@@ -16,7 +16,7 @@ tags: [깡통전세, 깡통전세 계산, 전세가율, 부채비율, 채권최�
 
 **TL;DR**
 - 전세가율은 보증금 ÷ 시세, 부채비율은 (선순위 채권최고액 + 보증금) ÷ 시세입니다. 위험선은 자료마다 70~80%로 다르고 법으로 정한 기준은 없습니다.
-- 경매에서는 집행비용, 소액임차인 최우선변제, 당해세가 먼저 나가고, 그다음 확정일자 임차인과 근저당이 날짜순으로 배당받습니다.
+- 경매에서는 집행비용과 소액임차인 최우선변제 등을 먼저 확인합니다. 근저당과 임차보증금은 권리의 선후를 따지며, 당해세와 임차보증금의 배당 순서는 대항요건·확정일자와 세금의 법정기일에 따라 달라질 수 있습니다.
 - 낙찰가율 80%를 가정하면 시세 3억 원 집에 채권최고액 1억 2,000만 원, 보증금 2억 원인 세입자는 8,300만 원을 못 돌려받는다는 계산이 나옵니다.
 
 ## 📐 전세가율과 부채비율, 두 가지 공식
@@ -53,11 +53,11 @@ tags: [깡통전세, 깡통전세 계산, 전세가율, 부채비율, 채권최�
 | 0 | 경매 집행비용 |
 | 1 | 필요비·유익비 |
 | 2 | 소액임차인 최우선변제금, 최종 3개월분 임금 등 |
-| 3 | 당해세(그 집에 매겨진 국세·지방세) |
+| 3 | 당해세(그 집에 매겨진 국세·지방세, 주택 임차보증금과의 관계는 법정기일에 따른 예외 있음) |
 | 4 | 확정일자 임차인, 근저당 등(날짜가 빠른 순) |
 | 5 이하 | 일반 임금·조세채권, 공과금, 일반채권 |
 
-세입자에게 중요한 건 4순위입니다. 확정일자를 받은 임차인과 근저당권자는 **누가 먼저 권리를 갖췄느냐**로 순서를 가립니다. 근저당이 계약 전부터 있었다면 은행이 먼저, 내 보증금은 그 뒤입니다. 낙찰대금이 근저당까지만 겨우 채우면 후순위 보증금은 거의 못 받습니다. 당해세는 2023년 법 개정으로 주택 임차인에게 예외가 생겨 순서가 조금 복잡해졌습니다. 이 글의 계산에서는 당해세가 없다고 가정합니다.
+세입자에게 중요한 건 4순위입니다. 확정일자를 받은 임차인과 근저당권자는 **누가 먼저 권리를 갖췄느냐**로 순서를 가립니다. 근저당이 계약 전부터 있었다면 은행이 먼저, 내 보증금은 그 뒤입니다. 낙찰대금이 근저당까지만 겨우 채우면 후순위 보증금은 거의 못 받습니다. 2023년 법 개정으로 대항요건과 확정일자를 갖춘 주택 임차인의 보증금은 확정일자보다 법정기일이 늦은 일부 당해세가 우선 배당될 순서에서, 그 세금의 배당 가능 금액을 한도로 대신 배당받을 수 있습니다. 이 예외로 임차보증금보다 선순위인 근저당권의 배당액이 줄어들지는 않습니다. 이 글의 계산에서는 당해세가 없다고 가정합니다.
 
 ## 🛟 소액임차인 최우선변제, 근저당보다 먼저
 
@@ -134,7 +134,12 @@ tags: [깡통전세, 깡통전세 계산, 전세가율, 부채비율, 채권최�
 <script>
   (function () {
     var ids = ['kkt-price', 'kkt-debt', 'kkt-dep', 'kkt-rate', 'kkt-cost', 'kkt-region'];
-    function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+    function num(id) {
+      var raw = document.getElementById(id).value.trim();
+      if (raw === '') { return NaN; }
+      var v = Number(raw);
+      return isFinite(v) && v >= 0 ? v : NaN;
+    }
     function r1(v) { return Math.round(v * 10) / 10; }
     function man(v) { var n = Math.round(v); return n === 0 ? '0원' : n.toLocaleString('ko-KR') + '만 원'; }
     function pct(v) { return r1(v).toLocaleString('ko-KR') + '%'; }
@@ -144,11 +149,17 @@ tags: [깡통전세, 깡통전세 계산, 전세가율, 부채비율, 채권최�
       var rate = num('kkt-rate'), cost = num('kkt-cost');
       var reg = document.getElementById('kkt-region').value.split('|');
       var cap = parseFloat(reg[0]) || 0, prioMax = parseFloat(reg[1]) || 0;
-      if (price <= 0) {
+      var msg = '';
+      if (!isFinite(price) || price <= 0) { msg = '매매 시세를 입력해 주세요.'; }
+      else if (!isFinite(debt)) { msg = '선순위 채권최고액을 입력해 주세요. 없는 경우 0을 입력하세요.'; }
+      else if (!isFinite(dep) || dep <= 0) { msg = '전세보증금을 입력해 주세요.'; }
+      else if (!isFinite(rate)) { msg = '예상 낙찰가율을 입력해 주세요.'; }
+      else if (!isFinite(cost)) { msg = '경매 집행비용을 입력해 주세요. 없는 경우 0을 입력하세요.'; }
+      if (msg) {
         var outs = ['kkt-o-jr', 'kkt-o-dr', 'kkt-o-bid', 'kkt-o-pool', 'kkt-o-prio', 'kkt-o-bank', 'kkt-o-rest', 'kkt-o-get'];
         for (var k = 0; k < outs.length; k++) { set(outs[k], '-'); }
         set('kkt-result', '-');
-        set('kkt-msg', '매매 시세를 입력해 주세요.');
+        set('kkt-msg', msg);
         return;
       }
       var bid = price * rate / 100;
@@ -221,6 +232,8 @@ tags: [깡통전세, 깡통전세 계산, 전세가율, 부채비율, 채권최�
 
 ## 📚 출처
 
+- [국가법령정보센터 — 국세기본법 제35조 제7항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031183019)
+- [국가법령정보센터 — 지방세기본법 제71조 제6항](https://law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=900679282)
 - [찾기쉬운 생활법령정보 — 소액임차인의 우선변제권](https://www.easylaw.go.kr/CSA/template/hwp/csm/629/5-2-2-10/parsed/content.view.html)
 - [로톡 — 소액임차인 최우선변제는 보증금 얼마까지 받나요](https://www.lawtalk.co.kr/posts/206804)
 - [로톡 — 선순위 근저당 집이 경매 넘어가면 보증금 순위가 어떻게 되나요](https://www.lawtalk.co.kr/posts/179402)
