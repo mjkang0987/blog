@@ -17,7 +17,7 @@ tags: [재건축 분담금, 분담금 계산, 비례율, 권리가액, 조합원
 ## 📌 TL;DR
 
 - **비례율 = (종후자산 평가액 − 총사업비) ÷ 종전자산 총액 × 100**이고, **권리가액 = 내 종전자산 평가액 × 비례율**입니다.
-- **분담금 = 조합원 분양가 − 권리가액**입니다. 결과가 음수면 내는 돈이 아니라 돌려받는 돈(청산금·환급금)입니다.
+- **분담금 = 조합원 분양가 − 권리가액**입니다. 결과가 음수면 계산상 돌려받을 예상 청산금이 있다는 뜻입니다. 실제 지급액과 시기는 조합의 관리처분계획과 청산 절차를 확인해야 합니다.
 - 비례율이 1%p 내려가면 분담금은 내 종전자산 평가액의 1%만큼 늘어납니다. 평가액 8억 원이면 800만 원입니다.
 
 ## 🧮 분담금은 세 개의 숫자로 정해진다
@@ -28,7 +28,7 @@ tags: [재건축 분담금, 분담금 계산, 비례율, 권리가액, 조합원
 |---|---|---|
 | ① 비례율 | (종후자산 평가액 − 총사업비) ÷ 종전자산 총액 × 100 | 사업 뒤 남는 가치가 사업 전 가치의 몇 %인지 |
 | ② 권리가액 | 내 종전자산 평가액 × 비례율 | 새 아파트를 살 때 인정받는 내 몫 |
-| ③ 분담금 | 조합원 분양가 − 권리가액 | 양수면 추가 납부, 음수면 환급 |
+| ③ 분담금 | 조합원 분양가 − 권리가액 | 양수면 예상 추가 납부, 음수면 예상 청산금 수령 |
 
 용어부터 정리하겠습니다. 종전자산은 조합원들이 사업 전에 가지고 있던 집과 땅이고, 그 감정평가액을 모두 더한 값이 종전자산 총액입니다. 종후자산 평가액은 사업이 끝난 뒤 조합이 얻게 될 총수입으로, 조합원 분양분과 일반 분양분 등을 합친 금액입니다. 총사업비는 공사비를 비롯해 사업에 드는 비용 전체를 말합니다.
 
@@ -76,9 +76,9 @@ tags: [재건축 분담금, 분담금 계산, 비례율, 권리가액, 조합원
 | 신청 평형 | 조합원 분양가 | 분담금(분양가 − 권리가액) |
 |---|---|---|
 | 84㎡ | 11억 원 | 2억 2,000만 원 추가 납부 |
-| 59㎡ | 7억 5,000만 원 | 1억 3,000만 원 환급 |
+| 59㎡ | 7억 5,000만 원 | 1억 3,000만 원 예상 청산금 수령 |
 
-같은 집이라도 84㎡를 신청하면 2억 2,000만 원을 더 내고, 59㎡를 신청하면 1억 3,000만 원을 돌려받습니다. 두 선택의 차이는 3억 5,000만 원입니다. 권리가액이 분양가보다 크면 그 차액은 청산금으로 받습니다.
+이 가정에서는 84㎡를 신청하면 2억 2,000만 원을 더 내고, 59㎡를 신청하면 1억 3,000만 원의 청산금을 받는 것으로 계산됩니다. 두 선택의 차이는 3억 5,000만 원입니다. 실제 청산금 지급액과 시기는 조합의 관리처분계획과 청산 절차를 확인해야 합니다. 도시정비법 제89조에 따라 이전고시 후 정산하는 것이 원칙이며, 정관 등에서 정하거나 총회에서 의결한 경우 관리처분계획인가 후부터 이전고시일까지 분할 정산할 수 있습니다.
 
 ## 📉 공사비가 오르면 분담금은 얼마나 늘까
 
@@ -145,7 +145,7 @@ tags: [재건축 분담금, 분담금 계산, 비례율, 권리가액, 조합원
     <div class="rcc__final-value" id="rcc-result" aria-live="polite">-</div>
   </div>
   <p class="rcc__note" id="rcc-msg" aria-live="polite"></p>
-  <p class="rcc__note">비례율 공식 (종후자산 평가액 − 총사업비) ÷ 종전자산 총액 × 100을 그대로 적용한 단순 계산입니다. 실제 분담금은 관리처분계획에서 정한 감정평가액·분양가·사업비로 확정되며, 이주비 대출 이자, 재건축부담금, 세금 등은 포함하지 않습니다.</p>
+  <p class="rcc__note">비례율 공식 (종후자산 평가액 − 총사업비) ÷ 종전자산 총액 × 100을 그대로 적용한 단순 계산입니다. 실제 분담금과 청산금은 관리처분계획 및 청산 절차에 따라 달라질 수 있으며, 이주비 대출 이자, 재건축부담금, 세금 등은 포함하지 않습니다.</p>
 </div>
 <script>
   (function () {
@@ -183,21 +183,26 @@ tags: [재건축 분담금, 분담금 계산, 비례율, 권리가액, 조합원
       var ratio = (after - cost) / before * 100;
       var right = mine * ratio / 100;
       var diff = price - right;
-      set('rcc-o-ratio', (Math.round(ratio * 10) / 10).toLocaleString('ko-KR') + '%');
+      var rr = Math.round(ratio * 10) / 10;
+      var ratioText = rr.toLocaleString('ko-KR') + '%';
+      if (rr === 100 && ratio !== 100) {
+        var precise = Math.round(ratio * 100) / 100;
+        ratioText = precise === 100 ? '약 100%' : precise.toLocaleString('ko-KR') + '%';
+      }
+      set('rcc-o-ratio', ratioText);
       set('rcc-o-right', won(right));
       set('rcc-o-sens', won(mine / 100));
       if (Math.round(diff) > 0) {
         set('rcc-result-label', '예상 분담금(추가 납부)');
         set('rcc-result', won(diff));
       } else if (Math.round(diff) < 0) {
-        set('rcc-result-label', '예상 환급금(청산금 수령)');
+        set('rcc-result-label', '예상 청산금(수령)');
         set('rcc-result', won(diff));
       } else {
         set('rcc-result-label', '예상 분담금');
         set('rcc-result', '0원(분양가와 권리가액이 같음)');
       }
-      var rr = Math.round(ratio * 10) / 10;
-      set('rcc-msg', rr > 100 ? '비례율이 100%를 넘어 평가액보다 많은 금액이 권리가액으로 인정됩니다.' : (rr < 100 ? '비례율이 100% 미만이라 평가액보다 적은 금액만 권리가액으로 인정됩니다.' : '비례율이 100%라 평가액 그대로 권리가액으로 인정됩니다.'));
+      set('rcc-msg', ratio > 100 ? '비례율이 100%를 넘어 평가액보다 많은 금액이 권리가액으로 계산됩니다.' : (ratio < 100 ? '비례율이 100% 미만이라 평가액보다 적은 금액이 권리가액으로 계산됩니다.' : '비례율이 정확히 100%라 평가액 그대로 권리가액으로 계산됩니다.'));
     }
     for (var i = 0; i < ids.length; i++) {
       document.getElementById(ids[i]).addEventListener('input', calc);
@@ -232,6 +237,7 @@ tags: [재건축 분담금, 분담금 계산, 비례율, 권리가액, 조합원
 
 - [KB Think — 비례율? 대지지분? 부동산 용어모음](https://kbthink.com/main/real-estate/basic-information/first-time-real-estate/first-time-real-estate-231127.html)
 - [찾기쉬운 생활법령정보 — 관리처분계획의 수립](https://www.easylaw.go.kr/CSA/template/hwp/csm/1170/4-2-1-5/parsed/content.view.html)
+- [국가법령정보센터 — 도시 및 주거환경정비법 제89조(청산금 등)](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033875821)
 - [로톡 — 재건축 공사비 인상 분담금, 조합원이 다 떠안나](https://www.lawtalk.co.kr/posts/168678)
 - [글래스월렛 — 재건축분담금 산정 방식 가이드(비례율·권리가액·조합원분양가)](https://glasswallet.com/calculate/rebuild-share-cost/rebuild-share-guide)
 - [글래스월렛 — 관리처분계획과 분담금 확정 절차](https://glasswallet.com/calculate/rebuild-share-cost/management-disposition)
